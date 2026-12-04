@@ -361,7 +361,7 @@
          warm paper): the theme accent (--amber, e.g. classic
          #e2a13a ≈ 2:1 on cream) is a NIGHT text colour — in day
          mode every small accent-as-text element (kickers, crowns,
-         card sub-labels, the tier time, wheel/bet highlights) goes
+         card sub-labels, wheel/bet highlights) goes
          deep bronze instead, and the countdown's sub-line, which
          sits on the still-dark overlay, goes pale parchment.
          Accent BACKGROUNDS (buttons, badges, dots) keep the theme
@@ -376,7 +376,6 @@
       html[data-appearance="day"] .community-lab,
       html[data-appearance="day"] .community-mid,
       html[data-appearance="day"] .rc-mid,
-      html[data-appearance="day"] .tier-time,
       html[data-appearance="day"] .bet-line b,
       html[data-appearance="day"] .wheel-result b,
       html[data-appearance="day"] .custom-entry .ce-plus{color:#8a5a0c;}
@@ -542,8 +541,27 @@
       .tier-card:active{transform:scale(.95);}
       .tier-card.on{border-color:var(--amber);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--amber);}
       .tier-name{font-size:14.5px;font-weight:900;line-height:1.2;}
-      .tier-time{font-family:"Archivo",sans-serif;font-size:21px;font-weight:800;color:var(--amber);line-height:1.15;}
-      .tier-card:not(.on) .tier-time{color:var(--ink-soft);}
+      /* the tier's length is a badge, not a line of text: a pill in
+         the same chip family as the guess screen's progress row
+         (.pv-act) — own surface + border so it reads as a time
+         label at a glance, clock icon first, the number big in
+         Archivo, the 约 / ~ and the unit small around it. On the
+         selected card the badge fills with the theme accent and
+         flips to dark text, highlighting together with the card. */
+      .tier-badge{
+        display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1;
+        padding:4px 10px 5px 8px;border-radius:999px;
+        background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);
+        transition:background .15s ease,border-color .15s ease,color .15s ease;
+      }
+      .tier-badge svg{width:14px;height:14px;flex:none;}
+      .tb-label{display:inline-flex;align-items:baseline;gap:3px;}
+      .tb-pre{font-size:12px;font-weight:700;}
+      .tb-num{font-family:"Archivo",sans-serif;font-size:19px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+      .tb-unit{font-size:11.5px;font-weight:700;}
+      .tier-card.on .tier-badge{background:var(--amber);border-color:var(--amber);color:#241300;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+      .tier-card.on .tb-num{color:#241300;}
+      html[data-appearance="day"] .tier-badge{border-color:rgba(122,84,18,.4);}
       .adv-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:none;border-top:1px dashed var(--line);padding:13px 0 3px;margin-top:12px;color:var(--ink);font-size:14.5px;font-weight:800;cursor:pointer;text-align:left;}
       .adv-toggle svg{width:18px;height:18px;flex:none;color:var(--ink-soft);transition:transform .18s ease;}
       .adv-toggle.open svg{transform:rotate(180deg);}
@@ -2201,7 +2219,7 @@
       /* ---------- setup ---------- */
       #scr-setup .winner-banner{margin-bottom:var(--sp-2);}
       .tier-card{min-height:104px;padding:16px 6px 13px;gap:4px;}
-      .tier-time{font-size:22px;}
+      .tier-badge .tb-num{font-size:21px;}
 
       /* ---------- pass: the instruction IS the screen ---------- */
       .illo-pass{max-width:400px;margin:var(--sp-1) auto var(--sp-3);}
@@ -2629,9 +2647,9 @@
         <div class="card">
           <h2 data-i18n="durLab">How long do you want to play?</h2>
           <div class="tier-grid" role="group" aria-label="Game length">
-            <button class="tier-card" data-tier="quick"><span class="tier-name" data-i18n="tierQuickName">Quick game</span><span class="tier-time" data-i18n="tierQuickTime">~10 min</span></button>
-            <button class="tier-card on" data-tier="standard"><span class="tier-name" data-i18n="tierStdName">Standard game</span><span class="tier-time" data-i18n="tierStdTime">~20 min</span></button>
-            <button class="tier-card" data-tier="marathon"><span class="tier-name" data-i18n="tierMaxName">All-in game</span><span class="tier-time" data-i18n="tierMaxTime">~30 min</span></button>
+            <button class="tier-card" data-tier="quick"><span class="tier-name" data-i18n="tierQuickName">Quick game</span><span class="tier-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.2l2.8 1.7"/></svg><span class="tb-label"><span class="tb-pre" data-i18n="tierPre">~</span><span class="tb-num">10</span><span class="tb-unit" data-i18n="tierUnit">min</span></span></span></button>
+            <button class="tier-card on" data-tier="standard"><span class="tier-name" data-i18n="tierStdName">Standard game</span><span class="tier-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.2l2.8 1.7"/></svg><span class="tb-label"><span class="tb-pre" data-i18n="tierPre">~</span><span class="tb-num">20</span><span class="tb-unit" data-i18n="tierUnit">min</span></span></span></button>
+            <button class="tier-card" data-tier="marathon"><span class="tier-name" data-i18n="tierMaxName">All-in game</span><span class="tier-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.2l2.8 1.7"/></svg><span class="tb-label"><span class="tb-pre" data-i18n="tierPre">~</span><span class="tb-num">30</span><span class="tb-unit" data-i18n="tierUnit">min</span></span></span></button>
           </div>
         </div>
         <div class="action-dock">
@@ -3384,7 +3402,7 @@
           rulesS3T:"Losers: dare time", rulesS3:"Losers spin or do a dare.",
           setupSub:"Pick a length. Coin picks who starts.", setupGo:"Start",
           roundsLab:"Rounds", roundsDesc:"Both teams play each round · 3 photos a turn", rounds2:"2 rounds", rounds3:"3 rounds", rounds4:"4 rounds",
-          durLab:"How long?", tierQuickName:"Quick", tierQuickTime:"~10 min", tierStdName:"Standard", tierStdTime:"~20 min", tierMaxName:"All-in", tierMaxTime:"~30 min", advLab:"Advanced settings",
+          durLab:"How long?", tierQuickName:"Quick", tierStdName:"Standard", tierMaxName:"All-in", tierPre:"~", tierUnit:"min", advLab:"Advanced settings",
           setupNotesTitle:"Tips", themeLab:"Theme",
           themeClassic:"Classic Party", themeFlirt:"Flirty Vibes", themeGreen:"All-Green Team Day", themeCarnival:"Boozy Carnival", themeMidnight:"Midnight Scares", themeFestival:"Festival Limited",
           setupNote2:"Needs someone else? Their yes first.",
@@ -3455,7 +3473,7 @@
           rulesS3T:"输队抽大冒险", rulesS3:"输队转转盘或大冒险。",
           setupSub:"选时长，掷硬币定先后。", setupGo:"开始",
           roundsLab:"轮数", roundsDesc:"每轮两队各一次 · 每次 3 张", rounds2:"2 轮", rounds3:"3 轮", rounds4:"4 轮",
-          durLab:"玩多久？", tierQuickName:"快速", tierQuickTime:"约 10 分钟", tierStdName:"标准", tierStdTime:"约 20 分钟", tierMaxName:"尽兴", tierMaxTime:"约 30 分钟", advLab:"高级设置",
+          durLab:"玩多久？", tierQuickName:"快速", tierStdName:"标准", tierMaxName:"尽兴", tierPre:"约", tierUnit:"分钟", advLab:"高级设置",
           setupNotesTitle:"小提示", themeLab:"主题",
           themeClassic:"经典派对", themeFlirt:"心动暧昧", themeGreen:"团建全绿", themeCarnival:"狂欢酒局", themeMidnight:"午夜惊魂", themeFestival:"节日限定",
           setupNote2:"牵扯别人，先等他点头。",
