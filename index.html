@@ -659,22 +659,15 @@
       /* photo display is maximised: the card breaks out of the wrap's
          side padding to run edge-to-edge, and the image fills the
          tallest box the layout leaves free (score bar above, dots and
-         action buttons below). object-fit:cover keeps the photo's own
-         proportions — excess is cropped, never stretched — and the
-         per-act zoom multipliers still scale from this bigger base. */
+         action buttons below). object-fit:contain shows the whole
+         photo — nothing is cropped or hidden while guessing. */
       .photo-card{
         border-radius:0;overflow:hidden;border:1px solid var(--line);border-left:none;border-right:none;
         box-shadow:var(--shadow);background:var(--surface);position:relative;
         margin:0 -18px;
       }
       .photo-card.deal{animation:dealIn .4s cubic-bezier(.2,.8,.3,1);}
-      .photo-card img{display:block;width:100%;height:clamp(340px,62vh,700px);height:clamp(340px,62dvh,700px);object-fit:cover;transition:transform .3s ease;}
-      /* guess view: photos arrive zoomed into one corner — a tease, not the whole item */
-      .photo-card.tease img{transform:scale(1.65);}
-      .crop-tag{
-        position:absolute;left:12px;bottom:12px;z-index:2;background:rgba(10,13,18,.78);color:#fff;
-        font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 11px;border-radius:999px;
-      }
+      .photo-card img{display:block;width:100%;height:clamp(340px,62vh,700px);height:clamp(340px,62dvh,700px);object-fit:contain;transition:transform .3s ease;}
 
       /* ---------- reveal / judge ---------- */
       .reveal-photo{border-radius:0;overflow:hidden;border:1px solid var(--line);border-left:none;border-right:none;box-shadow:var(--shadow);animation:dealIn .38s cubic-bezier(.2,.8,.3,1);margin:0 -18px;}
@@ -1339,10 +1332,6 @@
       }
       .photo-card img,.reveal-photo img{border-radius:16px;}
       .reveal-photo{transform:rotate(.5deg);}
-      .crop-tag{
-        background:var(--tinder-grad); transform:rotate(-3deg); left:18px; bottom:20px;
-        box-shadow:0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing:.1em;
-      }
       /* kitchen-timer bezel */
       .timer-wrap{
         border-radius:50%; padding:0;
@@ -1862,7 +1851,6 @@
       .lib-photo{background:#fdfcfa; border:1px solid #d9d4c8; border-radius:20px; padding:8px; box-shadow:0 16px 32px rgba(0,0,0,.5); min-width:0;}
       .lib-photo .lib-view{border-radius:13px; overflow:hidden; min-width:0;}
       .lib-photo img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; transition:transform .35s ease;}
-      .lib-photo.tease img{transform:scale(1.7);}
       .lib-sheet h3{font-family:"Archivo",sans-serif; font-size:23px; margin:14px 0 2px; overflow-wrap:break-word;}
       .lib-sheet .lib-desc{color:var(--ink-soft); font-size:14.5px; font-weight:600; margin:0 0 10px; overflow-wrap:break-word;}
 
@@ -2934,7 +2922,7 @@
           <li>
             <img class="rules-img" src="assets/tutorial-guess.webp" alt="Illustration: a blue sleeve and a pink sleeve passing one phone between them" />
             <div class="rules-row"><span class="rn">2</span>
-            <div><p class="rt" data-i18n="rulesS2T">Guess from one corner</p><p class="rd" data-i18n="rulesS2">See one corner. Shout the name. Other team says yes or no.</p></div></div>
+            <div><p class="rt" data-i18n="rulesS2T">Guess the photo</p><p class="rd" data-i18n="rulesS2">See the photo. Shout the name. Other team says yes or no.</p></div></div>
           </li>
           <li>
             <img class="rules-img" src="assets/tutorial-penalty.webp" alt="Illustration: both teams cheering with raised drinks around a golden trophy" />
@@ -3054,7 +3042,6 @@
         <p class="lib-desc" id="libDesc"></p>
         <div class="lib-meta" id="libMeta"></div>
         <div class="btnrow">
-          <button class="btn teal" id="libToggleView">See the guess view</button>
           <button class="btn ghost small" id="libClose2" data-i18n="closeBtn">Close</button>
         </div>
       </div>
@@ -3144,7 +3131,7 @@
         <div class="winner-banner">
           <div class="crown" data-i18n="libCrown">PHOTO POOL</div>
           <div class="wname" data-i18n="libTitle2">The Pool — Every Photo</div>
-          <p class="wsub" data-i18n="libSub">Tap a photo: full vs corner.</p>
+          <p class="wsub" data-i18n="libSub">Tap a photo to see it.</p>
         </div>
         <div class="lib-stats" id="libStats"></div>
         <div class="lib-filters" id="libFilters">
@@ -3154,7 +3141,7 @@
           <button class="lib-pill" data-libfilter="illo" data-i18n="libFIllo">Art · 5</button>
         </div>
         <div class="lib-grid" id="libGrid"></div>
-        <p class="lib-note" data-i18n="libNote">Guess view shows one corner only.</p>
+        <p class="lib-note" data-i18n="libNote">Photos are shown in full while guessing.</p>
         <!-- secondary page: no sticky bottom dock here. One small
              in-flow back link at the end of the content is all the
              chrome this page gets. -->
@@ -3203,7 +3190,7 @@
         <div class="guess-layout">
           <div>
             <div class="cu-banner hidden" id="cuBanner"></div>
-            <div class="photo-card tease" id="photoCard"><div class="ph-frame"><img id="guessImg" alt="Close-up photo of part of the item to guess" /></div><div class="crop-tag" data-i18n="cropTag">CLOSE-UP — PART OF IT</div></div>
+            <div class="photo-card" id="photoCard"><div class="ph-frame"><img id="guessImg" alt="Photo of the item to guess" /></div></div>
             <div class="action-dock">
               <button class="btn gold" id="revealBtn" data-i18n="revealBtn">Reveal the answer</button>
             </div>
@@ -3564,7 +3551,7 @@
          in the top-left corner) — counts unchanged (32 / 29 = 61);
          提臀裤 carried no dare photo-link tag, nothing re-hung.
          crop = the clue corner from the inspection report
-         (recommended corner only; the game zooms into it per act).
+         (kept for reference; the game now shows the full photo).
          file = original source filename, shown in the photo pool. */
       var BEAUTY = [
         {img:"assets/pool/F001.webp", file:"F001.png", crop:"0% 0%", name:"Nail buffer block", note:"Even a nail has its own renovation process."},
@@ -4327,9 +4314,9 @@
         en: {
           menTeam:"Men's Team", womenTeam:"Women's Team", menSub:"Guesses women's stuff", womenSub:"Guesses men's stuff",
           title:"Guess the Thing!", tagline:"One phone. Two teams. Shout first, think later.",
-          chipTeams:"<b>2</b> teams", chipPhotos:"<b>18</b> close-up photos", chipSec:"<b>30 sec</b> a photo", chipMin:"<b>~5 min</b> a game", chipWheel:"<b>Sip wheel</b> 1\u20136",
-          howtoTitle:"How to play", howto1:"See a corner, shout it", howto2:"Other team judges", howto3:"Pass & swap turns", howto4:"Dare or wheel",
-          soloNote:"You see one corner only. Full photo comes after.",
+          chipTeams:"<b>2</b> teams", chipPhotos:"<b>18</b> photos", chipSec:"<b>30 sec</b> a photo", chipMin:"<b>~5 min</b> a game", chipWheel:"<b>Sip wheel</b> 1\u20136",
+          howtoTitle:"How to play", howto1:"See the photo, shout it", howto2:"Other team judges", howto3:"Pass & swap turns", howto4:"Dare or wheel",
+          soloNote:"See the whole photo, then shout the name.",
           modeLab:"Loser's penalty", modeDrink:"Sip wheel", modeNoDrink:"Dare only",
           modeDescDrink:"Losers may spin the sip wheel (1\u20136) instead of a dare", modeDescNoDrink:"No wheel — straight to a dare",
           timerLab:"Round timer", timerDesc:"Longer helps in loud rooms", off:"Off", off2:"Off", off3:"Off",
@@ -4339,7 +4326,7 @@
           motionLab:"Motion", motionDesc:"Same game, calmer moves", motFull:"Full", motReduced:"Reduced",
           devLab:"Developer Mode", devDesc:"Debug arrows to jump between screens",
           startBtn:"Start game",
-          passGo:"Got it — let's guess", cropTag:"ONE CORNER ONLY", revealBtn:"Show answer", revealContinue:"Continue",
+          passGo:"Got it — let's guess", revealBtn:"Show answer", revealContinue:"Continue",
           judgeGood:"Nailed it", judgeGoodSub:"Exact name", judgeClose:"Close enough", judgeCloseSub:"Near enough, it counts", judgeBad:"Not this time", judgeBadSub:"The card hid it well",
           judgeHit:"Got it", judgeHitSub:"Tap = close · hold = exact name", momentsToggle:"Tonight's line & love map",
           sdCrown:"SUDDEN DEATH", sdTitle:"Sudden Death", sdSub:"Tie! Flip a coin. One photo each.", menTeam2:"Men's Team", womenTeam2:"Women's Team", coinBtn:"Flip the coin", coinGo:"Start Sudden Death", coinHeads:"HEADS", coinTails:"TAILS",
@@ -4355,12 +4342,12 @@
           rewardKindDare:"DARE", endTitle:"Game over",
           settingsTitle:"Settings", settingsNote:"Applies instantly — even mid-game.", settingsDone:"Done",
           bgmLab:"Background music", bgmDesc:"Soft loop under the game", bgmVolLab:"Music volume", bgmVolDesc:"Keep it low",
-          coreLoop:"See one corner. Shout. Right = +1.", coreLoopSub:"New? Tap Tutorial.",
+          coreLoop:"See the photo. Shout. Right = +1.", coreLoopSub:"New? Tap Tutorial.",
           langLab:"Language", langDesc:"Switches everything at once", langOptEn:"English", langOptZh:"Chinese",
           appLab:"Appearance", appDesc:"Day, night, or follow the system", appDay:"Day", appNight:"Night", appSystem:"System",
           rulesBtn:"Tutorial", rulesTitle:"How to play", rulesDone:"Got it", tutRowDesc:"How to play — three steps",
           rulesS1T:"Team up", rulesS1:"Two teams. One phone. Pass it.",
-          rulesS2T:"Guess the corner", rulesS2:"See one corner. Shout the name. Other team says yes or no.",
+          rulesS2T:"Guess the photo", rulesS2:"See the photo. Shout the name. Other team says yes or no.",
           rulesS3T:"Losers: dare time", rulesS3:"Losers spin or do a dare.",
           setupNotesTitle:"Tips", themeLab:"Theme",
           themeClassic:"Classic Party", themeFlirt:"Flirty Vibes", themeGreen:"All-Green Team Day", themeCarnival:"Boozy Carnival", themeMidnight:"Midnight Scares", themeFestival:"Festival Limited",
@@ -4370,9 +4357,9 @@
           actGo:"Let's go",
           libBtnHome:"Photo Pool, all 285 photos", libLink:"Photo Pool", libRowLab:"Photo Pool", libRowDesc:"All 285 photos",
           libCrown:"PHOTO POOL", libTitle2:"The Pool: Every Photo",
-          libSub:"Tap a photo: full vs corner.",
+          libSub:"Tap a photo to see it.",
           libFAll:"All · 285", libFBeauty:"Women's pool · 140", libFMens:"Men's pool · 140", libFIllo:"Art · 5",
-          libNote:"Guess view shows one corner only.",
+          libNote:"Photos are shown in full while guessing.",
           tipsTag:"Tips",
           tipConsent:"With someone else? Ask first. No = stop.",
           tipPass:"Anyone can pass. No teasing.",
@@ -4395,9 +4382,9 @@
         zh: {
           menTeam:"男队", womenTeam:"女队", menSub:"猜女生用的东西", womenSub:"猜男生用的东西",
           title:"猜猜这是啥！", tagline:"一部手机，两队人，先喊出来再说。",
-          chipTeams:"<b>2</b> 支队伍", chipPhotos:"<b>18</b> 张特写照片", chipSec:"每张 <b>30 秒</b>", chipMin:"一局约 <b>5 分钟</b>", chipWheel:"<b>喝几口转盘</b> 1\u20136",
-          howtoTitle:"怎么玩", howto1:"看一角，喊出来", howto2:"对方判定", howto3:"传手机，轮流上场", howto4:"大冒险或转盘",
-          soloNote:"只露一角，喊完看全图。",
+          chipTeams:"<b>2</b> 支队伍", chipPhotos:"<b>18</b> 张照片", chipSec:"每张 <b>30 秒</b>", chipMin:"一局约 <b>5 分钟</b>", chipWheel:"<b>喝几口转盘</b> 1\u20136",
+          howtoTitle:"怎么玩", howto1:"看照片，喊出来", howto2:"对方判定", howto3:"传手机，轮流上场", howto4:"大冒险或转盘",
+          soloNote:"看清照片，喊出名字。",
           modeLab:"输家惩罚", modeDrink:"喝几口转盘", modeNoDrink:"只玩大冒险",
           modeDescDrink:"输家可转转盘（1\u20136 口）代替大冒险", modeDescNoDrink:"没转盘，直接大冒险",
           timerLab:"回合计时", timerDesc:"环境吵就设长一点", off:"关", off2:"关", off3:"关",
@@ -4407,7 +4394,7 @@
           motionLab:"动效", motionDesc:"同样的游戏，动作小点声", motFull:"完整", motReduced:"减少",
           devLab:"开发者模式", devDesc:"显示调试箭头，快速切换页面",
           startBtn:"开始游戏",
-          passGo:"拿到了，开始猜", cropTag:"只露一角", revealBtn:"看答案", revealContinue:"继续",
+          passGo:"拿到了，开始猜", revealBtn:"看答案", revealContinue:"继续",
           judgeGood:"完全正确", judgeGoodSub:"名字一字不差", judgeClose:"差不多，算对", judgeCloseSub:"意思到了，算对", judgeBad:"这次没中", judgeBadSub:"这张卡藏得太深",
           judgeHit:"猜中了", judgeHitSub:"点按=差不多 · 长按=全中", momentsToggle:"名场面 · 爱情地图",
           sdCrown:"决胜局", sdTitle:"决胜局", sdSub:"平局！掷硬币，每队一张。", menTeam2:"男队", womenTeam2:"女队", coinBtn:"掷硬币", coinGo:"开始决胜局", coinHeads:"正面", coinTails:"反面",
@@ -4423,12 +4410,12 @@
           rewardKindDare:"大冒险", endTitle:"游戏结束",
           settingsTitle:"设置", settingsNote:"立即生效，局中也能调。", settingsDone:"完成",
           bgmLab:"背景音乐", bgmDesc:"游戏下轻轻循环", bgmVolLab:"音乐音量", bgmVolDesc:"放低一点",
-          coreLoop:"看一角，喊出来，对了 +1。", coreLoopSub:"第一次？点教程。",
+          coreLoop:"看照片，喊出来，对了 +1。", coreLoopSub:"第一次？点教程。",
           langLab:"语言", langDesc:"整个游戏一起切换", langOptEn:"英文", langOptZh:"中文",
           appLab:"外观", appDesc:"白天、夜晚，或跟随系统", appDay:"白天", appNight:"夜晚", appSystem:"系统",
           rulesBtn:"教程", rulesTitle:"游戏规则", rulesDone:"懂了", tutRowDesc:"怎么玩 — 三步讲清",
           rulesS1T:"先组队", rulesS1:"两队，一部手机，轮流传。",
-          rulesS2T:"露一角猜图", rulesS2:"只露一角，喊出名字，对方判定。",
+          rulesS2T:"看图猜物品", rulesS2:"看清照片，喊出名字，对方判定。",
           rulesS3T:"输队抽大冒险", rulesS3:"输队转转盘或大冒险。",
           setupNotesTitle:"小提示", themeLab:"主题",
           themeClassic:"经典派对", themeFlirt:"心动暧昧", themeGreen:"团建全绿", themeCarnival:"狂欢酒局", themeMidnight:"午夜惊魂", themeFestival:"节日限定",
@@ -4438,9 +4425,9 @@
           actGo:"走起",
           libBtnHome:"图片库 · 285 张全看", libLink:"图片库", libRowLab:"图片库", libRowDesc:"全部 285 张",
           libCrown:"图片库", libTitle2:"题池 · 全部照片",
-          libSub:"点开看：全图 vs 一角。",
+          libSub:"点开看全图。",
           libFAll:"全部 · 285", libFBeauty:"女生池 · 140", libFMens:"男生池 · 140", libFIllo:"插图 · 5",
-          libNote:"猜时只露一角。",
+          libNote:"猜的时候整张照片都看得到。",
           tipsTag:"Tips",
           tipConsent:"牵扯别人先问；说不行就停。",
           tipPass:"谁都能 Pass，别起哄。",
@@ -6695,10 +6682,7 @@
         S.doubleActive = false;
         var act = currentAct();
         S.act = act;
-        /* reveal size follows the act curve: a corner in Act 1, a
-           sliver by Act 2; a catch-up pack opens it back up a step */
-        var zoom = [1.7, 2.05][act - 1] || 1.65;
-        if (S.catchupTeam === team) zoom = Math.max(1.2, zoom - 0.3);
+        /* the whole photo is shown while guessing — no corner crop, no zoom */
         /* effective clock: Act 2 lightning trims it; a priority head
            start (earned by missing) adds 10s to this team's opener */
         var eff = S.timerSecs;
@@ -6719,15 +6703,15 @@
         var gImg = $("guessImg");
         gImg.onerror = function(){ gImg.onerror = null; gImg.src = item.img; };
         gImg.src = item.img;
-        $("guessImg").style.objectPosition = item.crop || "50% 50%";
-        $("guessImg").style.transformOrigin = item.crop || "50% 50%";
-        $("guessImg").style.transform = "scale(" + zoom + ")";
-        $("guessImg").alt = S.lang === "zh" ? "要猜的物品的局部特写照片" : "Close-up photo of part of the item to guess";
+        $("guessImg").style.objectPosition = "50% 50%";
+        $("guessImg").style.transformOrigin = "50% 50%";
+        $("guessImg").style.transform = "none";
+        $("guessImg").alt = S.lang === "zh" ? "要猜的物品的照片" : "Photo of the item to guess";
         var pc = $("photoCard");
         pc.classList.remove("deal", "double-on"); void pc.offsetWidth; pc.classList.add("deal");
         var cu = $("cuBanner");
         if (S.catchupTeam === team){
-          cu.textContent = S.lang === "zh" ? "追赶礼包：这张多露一角，猜中多得 1 分！" : "Catch-up gift: this photo shows an extra corner — guess it and you get +1 bonus point!";
+          cu.textContent = S.lang === "zh" ? "追赶礼包：猜中多得 1 分！" : "Catch-up gift: guess it and you get +1 bonus point!";
           cu.classList.remove("hidden");
         } else if (!S.suddenDeath && act === 2){
           cu.textContent = S.lang === "zh" ? "闪电题：时间更短，手要快——猜中多得 1 分！" : "Lightning photo: the clock is shorter, so be quick — guess it and you get +1 bonus!";
@@ -7819,7 +7803,7 @@
          whole pool the game draws from: every guessing photo and
          every illustration in the backend, used or not. Opening the
          page with #library (or #pool / #photos) lands straight here. */
-      var libFilter = "all", libItem = null, libTease = false;
+      var libFilter = "all", libItem = null;
       /* where Back from the pool lands: the screen that was showing
          when the pool opened, and whether the trip started from the
          settings sheet (Back then reopens the sheet over that
@@ -7899,9 +7883,8 @@
         sfx("tap");
       }
       function openLibPhoto(rec){
-        libItem = rec; libTease = false;
+        libItem = rec;
         var it = rec.item, zh = S.lang === "zh";
-        $("libPhoto").classList.remove("tease");
         var img = $("libImg");
         img.src = it.img; img.alt = itemName(it);
         img.style.objectPosition = "50% 50%"; img.style.transformOrigin = "50% 50%";
@@ -7913,28 +7896,10 @@
         var p1 = document.createElement("span"); p1.className = "lib-pool " + rec.pool; p1.textContent = poolLab;
         var p2 = document.createElement("span"); p2.className = "lib-file"; p2.textContent = libDisplayId(it);
         $("libMeta").appendChild(p1); $("libMeta").appendChild(p2);
-        if (rec.pool !== "illo"){
-          var p3 = document.createElement("span"); p3.className = "lib-file";
-          p3.textContent = (zh ? "露角位置 " : "crop ") + (it.crop || "50% 50%");
-          $("libMeta").appendChild(p3);
-        }
-        $("libToggleView").textContent = zh ? "看猜题视角（只露一角）" : "See the guess view (cropped corner)";
-        $("libToggleView").style.display = rec.pool === "illo" ? "none" : "";
         $("libOverlay").classList.remove("hidden");
         sfx("pop");
       }
       function closeLibPhoto(){ $("libOverlay").classList.add("hidden"); }
-      function toggleLibView(){
-        if (!libItem) return;
-        libTease = !libTease;
-        var it = libItem.item, zh = S.lang === "zh";
-        $("libPhoto").classList.toggle("tease", libTease);
-        var img = $("libImg");
-        img.style.objectPosition = libTease ? (it.crop || "50% 50%") : "50% 50%";
-        img.style.transformOrigin = it.crop || "50% 50%";
-        $("libToggleView").textContent = libTease ? (zh ? "看全图" : "See the full photo") : (zh ? "看猜题视角（只露一角）" : "See the guess view (cropped corner)");
-        sfx(libTease ? "whoosh" : "reveal");
-      }
       $("libBack").addEventListener("click", goLibBack);
       $("libBackTop").addEventListener("click", goLibBack);
       $("libFilters").addEventListener("click", function(e){
@@ -7947,7 +7912,6 @@
       $("libClose").addEventListener("click", closeLibPhoto);
       $("libClose2").addEventListener("click", closeLibPhoto);
       $("libBackdrop").addEventListener("click", closeLibPhoto);
-      $("libToggleView").addEventListener("click", toggleLibView);
       window.addEventListener("hashchange", function(){
         var h = (location.hash || "").toLowerCase();
         if (h === "#library" || h === "#pool" || h === "#photos") openLibrary("all");
