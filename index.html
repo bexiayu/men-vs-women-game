@@ -659,15 +659,16 @@
       /* photo display is maximised: the card breaks out of the wrap's
          side padding to run edge-to-edge, and the image fills the
          tallest box the layout leaves free (score bar above, dots and
-         action buttons below). object-fit:contain shows the whole
-         photo — nothing is cropped or hidden while guessing. */
+         action buttons below). object-fit:cover fills the whole
+         frame edge-to-edge, same as the reveal screen — the item
+         occupies the frame while guessing, no letterbox bars. */
       .photo-card{
         border-radius:0;overflow:hidden;border:1px solid var(--line);border-left:none;border-right:none;
         box-shadow:var(--shadow);background:var(--surface);position:relative;
         margin:0 -18px;
       }
       .photo-card.deal{animation:dealIn .4s cubic-bezier(.2,.8,.3,1);}
-      .photo-card img{display:block;width:100%;height:clamp(340px,62vh,700px);height:clamp(340px,62dvh,700px);object-fit:contain;transition:transform .3s ease;}
+      .photo-card img{display:block;width:100%;height:clamp(340px,62vh,700px);height:clamp(340px,62dvh,700px);object-fit:cover;object-position:center 38%;transition:transform .3s ease;}
 
       /* ---------- reveal / judge ---------- */
       .reveal-photo{border-radius:0;overflow:hidden;border:1px solid var(--line);border-left:none;border-right:none;box-shadow:var(--shadow);animation:dealIn .38s cubic-bezier(.2,.8,.3,1);margin:0 -18px;}
@@ -6703,7 +6704,7 @@
         var gImg = $("guessImg");
         gImg.onerror = function(){ gImg.onerror = null; gImg.src = item.img; };
         gImg.src = item.img;
-        $("guessImg").style.objectPosition = "50% 50%";
+        $("guessImg").style.objectPosition = "50% 38%";
         $("guessImg").style.transformOrigin = "50% 50%";
         $("guessImg").style.transform = "none";
         $("guessImg").alt = S.lang === "zh" ? "要猜的物品的照片" : "Photo of the item to guess";
