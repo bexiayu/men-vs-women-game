@@ -4635,10 +4635,21 @@
         tail.sort(function(a, b){ return (b.depth || 0) - (a.depth || 0); });
         return deck.concat(tail);
       }
+      function preloadDeckPhotos(){
+        /* warm the browser cache for this game's photos so a first
+           play on a slow connection never shows a blank frame;
+           replaying looked fine only because of the cache */
+        ["men","women"].forEach(function(team){
+          S.decks[team].slice(0, 12).forEach(function(card){
+            if (card && card.img){ var im = new Image(); im.src = card.img; }
+          });
+        });
+      }
       function refreshRemainingPhotos(completedRounds){
         var usedCount = completedRounds * 3;
         S.decks.men = buildDeck(BEAUTY, S.rounds, S.decks.men.slice(0, usedCount));
         S.decks.women = buildDeck(MENS, S.rounds, S.decks.women.slice(0, usedCount));
+        preloadDeckPhotos();
       }
 
       function buzz(pattern){
